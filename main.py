@@ -35,6 +35,11 @@ housing=housing.drop('median_house_value', axis=1)
 
 print(housing, housing_labels)
 
+# Feature engineering: ratio features often carry more signal than raw counts
+housing['rooms_per_household']=housing['total_rooms']/housing['households']
+housing['bedrooms_per_room']=housing['total_bedrooms']/housing['total_rooms']
+housing['population_per_household']=housing['population']/housing['households']
+
 # Seperate numerical and categorical columns
 num_attribs=housing.drop('ocean_proximity', axis=1).columns.tolist()
 cat_attribs=['ocean_proximity']
@@ -73,7 +78,7 @@ print("Linear Regression RMSE (10-fold CV):")
 print(pd.Series(lin_rmses).describe())
 
 # Decision tree model
-dec_reg=DecisionTreeRegressor()
+dec_reg=DecisionTreeRegressor(random_state=42)
 dec_reg.fit(housing_prepared, housing_labels)
 dec_rmses=-cross_val_score(dec_reg, housing_prepared, housing_labels, scoring='neg_root_mean_squared_error',cv=10)
 print("Decision Tree RMSE (10-fold CV):")
@@ -90,6 +95,10 @@ print(pd.Series(random_forest_rmses).describe())
 # Random Forest had the best CV performance, so we use it as our final model.
 X_test = strat_test_set.drop('median_house_value', axis=1)
 y_test = strat_test_set['median_house_value'].copy()
+
+X_test['rooms_per_household']=X_test['total_rooms']/X_test['households']
+X_test['bedrooms_per_room']=X_test['total_bedrooms']/X_test['total_rooms']
+X_test['population_per_household']=X_test['population']/X_test['households']
 
 X_test_prepared = full_pipeline.transform(X_test)
 final_preds = random_forest_reg.predict(X_test_prepared)

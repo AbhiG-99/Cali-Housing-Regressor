@@ -18,22 +18,30 @@ The dataset (`housing.csv`) contains ~20,600 records of California housing data 
    - Random Forest Regressor
 4. **Final evaluation** of the best-performing model (Random Forest) on the held-out test set.
 
+## Feature engineering
+
+Added three ratio features, which often carry more signal than raw counts:
+- `rooms_per_household`
+- `bedrooms_per_room`
+- `population_per_household`
+
 ## Results
 
 | Model | Mean CV RMSE |
 |---|---|
-| Linear Regression | ~69,200 |
-| Decision Tree | ~69,400 |
-| Random Forest | ~49,400 |
+| Linear Regression | ~68,400 |
+| Decision Tree | ~70,700 |
+| Random Forest | ~50,300 |
 
-**Final Random Forest RMSE on the test set: ~47,200**
+**Final Random Forest RMSE on the test set: ~48,400**
 
 Random Forest clearly outperforms the other two, which is expected — it captures non-linear relationships and reduces overfitting compared to a single decision tree.
+
+Interestingly, the engineered ratio features improved Linear Regression but slightly hurt the tree-based models. This makes sense: trees can already learn non-linear interactions between raw features (e.g. rooms vs. households) on their own, so explicit ratio features mainly help models that can't discover those interactions themselves, like linear regression.
 
 ## Next steps
 
 - Hyperparameter tuning with `RandomizedSearchCV` / `GridSearchCV`
-- Feature engineering (e.g. rooms-per-household, population-per-household ratios)
 - Try gradient boosting models (XGBoost / LightGBM)
 - Add EDA visualizations (geographic scatter of prices, correlation heatmap)
 
