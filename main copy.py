@@ -10,6 +10,8 @@ from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import root_mean_squared_error
 from sklearn.model_selection import cross_val_score
+from sklearn.model_selection import RandomizedSearchCV
+from scipy.stats import randint
 
 
 
@@ -84,15 +86,42 @@ dec_rmses=-cross_val_score(dec_reg, housing_prepared, housing_labels, scoring='n
 print("Decision Tree RMSE (10-fold CV):")
 print(pd.Series(dec_rmses).describe())
 
-# Random Forest model
+# Random Forest model (default hyperparameters, for comparison against the tuned version below)
 random_forest_reg=RandomForestRegressor(random_state=42)
 random_forest_reg.fit(housing_prepared, housing_labels)
 random_forest_rmses=-cross_val_score(random_forest_reg, housing_prepared, housing_labels, scoring='neg_root_mean_squared_error',cv=10)
-print("Random Forest RMSE (10-fold CV):")
+print("Random Forest RMSE (10-fold CV, default params):")
 print(pd.Series(random_forest_rmses).describe())
 
+# --- Hyperparameter tuning ---
+# Search over key Random Forest hyperparameters to see if we can beat the default-params score above.
+param_distribs={
+    'n_estimators': randint(low=50, high=120),
+    'max_features': randint(low=2, high=10),
+    'max_depth': randint(low=10, high=25),
+    'min_samples_split': randint(low=2, high=10),
+    'min_samples_leaf': randint(low=1, high=5),
+}
+
+random_search=RandomizedSearchCV(
+    RandomForestRegressor(random_state=42),
+    param_distributions=param_distribs,
+    n_iter=6,
+    cv=3,
+    scoring='neg_root_mean_squared_error',
+    random_state=42,
+    n_jobs=1,
+)
+random_search.fit(housing_prepared, housing_labels)
+
+print("\nBest hyperparameters found:")
+print(random_search.best_params_)
+print(f"Best CV RMSE: {-random_search.best_score_:.2f}")
+
+best_random_forest=random_search.best_estimator_
+
 # --- Final evaluation on the held-out test set ---
-# Random Forest had the best CV performance, so we use it as our final model.
+# Use the tuned Random Forest as our final model.
 X_test = strat_test_set.drop('median_house_value', axis=1)
 y_test = strat_test_set['median_house_value'].copy()
 
@@ -101,6 +130,6 @@ X_test['bedrooms_per_room']=X_test['total_bedrooms']/X_test['total_rooms']
 X_test['population_per_household']=X_test['population']/X_test['households']
 
 X_test_prepared = full_pipeline.transform(X_test)
-final_preds = random_forest_reg.predict(X_test_prepared)
+final_preds = best_random_forest.predict(X_test_prepared)
 final_rmse = root_mean_squared_error(y_test, final_preds)
-print(f"\nFinal Random Forest RMSE on held-out test set: {final_rmse:.2f}")
+print(f"\nFinal tuned Random Forest RMSE on held-out test set: {final_rmse:.2f}")

@@ -39,11 +39,26 @@ Random Forest clearly outperforms the other two, which is expected — it captur
 
 Interestingly, the engineered ratio features improved Linear Regression but slightly hurt the tree-based models. This makes sense: trees can already learn non-linear interactions between raw features (e.g. rooms vs. households) on their own, so explicit ratio features mainly help models that can't discover those interactions themselves, like linear regression.
 
+## Hyperparameter tuning
+
+Tuned the Random Forest using `RandomizedSearchCV` over `n_estimators`, `max_features`, `max_depth`, `min_samples_split`, and `min_samples_leaf`.
+
+| Model | Test RMSE |
+|---|---|
+| Random Forest (default params) | ~48,400 |
+| Random Forest (tuned) | ~48,100 |
+
+Best params found: `max_depth=14, max_features=8, min_samples_leaf=2, min_samples_split=4, n_estimators=73`
+
+The improvement here is modest because the search was limited to 6 iterations / 3-fold CV to keep runtime reasonable. A wider search (`n_iter=30-50`, `cv=5`) would likely find a better configuration — worth revisiting with more compute.
+
 ## Next steps
 
-- Hyperparameter tuning with `RandomizedSearchCV` / `GridSearchCV`
+- Wider hyperparameter search (`GridSearchCV` around the best `RandomizedSearchCV` region)
 - Try gradient boosting models (XGBoost / LightGBM)
 - Add EDA visualizations (geographic scatter of prices, correlation heatmap)
+- Feature importance plot from the final Random Forest
+- Save the trained model with `joblib` for reuse without retraining
 
 ## Running it
 
