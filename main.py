@@ -1,5 +1,7 @@
 import pandas as pd 
 import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
 from sklearn.model_selection import StratifiedShuffleSplit
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
@@ -30,6 +32,46 @@ for train_index, test_index in split.split(housing, housing['income_cat']):
 
 # Create a copy of training data
 housing=strat_train_set.copy()
+
+# --- EDA visualizations (on training data only, to avoid peeking at the test set) ---
+
+# 1. Geographic scatter plot: where are homes located, and how does price vary by location?
+plt.figure(figsize=(10, 7))
+scatter = plt.scatter(
+    housing['longitude'], housing['latitude'],
+    alpha=0.4, s=housing['population']/100,
+    c=housing['median_house_value'], cmap='viridis'
+)
+plt.colorbar(scatter, label='Median House Value ($)')
+plt.xlabel('Longitude')
+plt.ylabel('Latitude')
+plt.title('California Housing: Location vs. Price (bubble size = population)')
+plt.tight_layout()
+plt.savefig('eda_geographic_scatter.png', dpi=120)
+plt.close()
+
+# 2. Correlation heatmap: which numeric features correlate most with price?
+corr_matrix = housing.drop('ocean_proximity', axis=1).corr()
+plt.figure(figsize=(9, 7))
+sns.heatmap(corr_matrix, annot=True, fmt='.2f', cmap='coolwarm', center=0)
+plt.title('Correlation Heatmap of Numeric Features')
+plt.tight_layout()
+plt.savefig('eda_correlation_heatmap.png', dpi=120)
+plt.close()
+
+# 3. Median income distribution: shows why we stratified the train/test split on this
+plt.figure(figsize=(8, 5))
+housing['median_income'].hist(bins=50)
+plt.xlabel('Median Income (tens of thousands $)')
+plt.ylabel('Count')
+plt.title('Distribution of Median Income')
+plt.tight_layout()
+plt.savefig('eda_income_distribution.png', dpi=120)
+plt.close()
+
+print("Saved EDA plots: eda_geographic_scatter.png, eda_correlation_heatmap.png, eda_income_distribution.png")
+print("\nTop correlations with median_house_value:")
+print(corr_matrix['median_house_value'].sort_values(ascending=False))
 
 # Seperate features and labels
 housing_labels=housing['median_house_value'].copy()

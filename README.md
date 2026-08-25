@@ -18,6 +18,24 @@ The dataset (`housing.csv`) contains ~20,600 records of California housing data 
    - Random Forest Regressor
 4. **Final evaluation** of the best-performing model (Random Forest) on the held-out test set.
 
+## Exploratory Data Analysis
+
+Three plots are generated from the training data (test set is never touched, even for plotting):
+
+**Geographic scatter** — house prices plotted by location, bubble size = population. Shows the classic California shape, with clear price premiums along the coast (SF Bay Area, LA).
+
+![Geographic scatter of housing prices](eda_geographic_scatter.png)
+
+**Correlation heatmap** — `median_income` is by far the strongest predictor of price (0.69 correlation). Also notable: `total_rooms`, `total_bedrooms`, `population`, and `households` are all highly correlated with *each other* (0.86–0.98), which is exactly why the engineered ratio features (below) add more signal than the raw counts.
+
+![Correlation heatmap](eda_correlation_heatmap.png)
+
+**Median income distribution** — right-skewed with a hard cap around $150k (visible spike at the top bin), which is why the train/test split is stratified on this feature rather than randomly split.
+
+![Median income distribution](eda_income_distribution.png)
+
+Run `python main.py` to regenerate these plots.
+
 ## Feature engineering
 
 Added three ratio features, which often carry more signal than raw counts:
@@ -56,7 +74,6 @@ The improvement here is modest because the search was limited to 6 iterations / 
 
 - Wider hyperparameter search (`GridSearchCV` around the best `RandomizedSearchCV` region)
 - Try gradient boosting models (XGBoost / LightGBM)
-- Add EDA visualizations (geographic scatter of prices, correlation heatmap)
 - Feature importance plot from the final Random Forest
 - Save the trained model with `joblib` for reuse without retraining
 
